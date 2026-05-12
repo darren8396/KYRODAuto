@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-KYROD AUTO — a single-page marketing/e-commerce site for a Miami auto body & accessories shop. React 19 + TypeScript + Vite, no backend (static data files, mocked form submission).
+KYROD AUTO — a single-page marketing/e-commerce site for a Jamaica auto body & accessories shop. React 19 + TypeScript + Vite. Product/service content is served from static data files. The Contact form writes submissions to a Supabase (PostgreSQL) database.
 
 ## Commands
 
@@ -19,7 +19,7 @@ There is no test runner configured.
 
 **Routing.** `src/App.tsx` mounts `BrowserRouter` with four routes: `/`, `/services`, `/contact`, `/shop`. The catch-all `*` route renders `Home` (no 404 page). `Shop` is intentionally lazy-loaded via `React.lazy` + `Suspense` (see the `// bundle-dynamic-imports rule` comment) — keep it that way; the eager pages (`Home`, `Services`, `Contact`) ship in the main chunk.
 
-**Data.** All product/service content lives as typed static arrays in `src/data/products.ts` and `src/data/services.ts`. There is no API. The Contact form's submit handler is a stub (`// Mock submission — in production this would POST to an API`).
+**Data.** All product/service content lives as typed static arrays in `src/data/products.ts` and `src/data/services.ts`. The Contact form submits to Supabase via `src/lib/supabase.ts` — it inserts a row into the `contact_submissions` table (columns: `id`, `name`, `email`, `phone`, `service`, `message`, `submitted_at`). The Supabase client is initialised from `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` env vars. The table has RLS enabled with an INSERT-only anon policy — never expose the service role key on the frontend.
 
 **Pages.** Each page in `src/pages/` is paired with a co-located `.css` file (e.g. `Home.tsx` ↔ `Home.css`). `Navbar` and `Footer` follow the same pattern in `src/components/`. Pages call `window.scrollTo(0, 0)` on mount to reset scroll across route changes.
 

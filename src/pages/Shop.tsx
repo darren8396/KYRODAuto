@@ -20,6 +20,9 @@ function StarRating({ rating }: { rating: number }) {
 function ProductCard({ product }: { product: Product }) {
   return (
     <div className="product-card">
+      <div className="product-coming-soon-overlay">
+        <span className="product-coming-soon-label">Coming Soon</span>
+      </div>
       <div className="product-img" style={{ background: product.gradient }}>
         {product.badge && (
           <span className={`product-badge badge-${product.badge.toLowerCase()}`}>
@@ -49,7 +52,7 @@ function ProductCard({ product }: { product: Product }) {
           )}
         </div>
 
-        <button className="btn-view" aria-label={`View details for ${product.name}`}>
+        <button className="btn-view" aria-label={`View details for ${product.name}`} disabled>
           View Details
         </button>
       </div>
