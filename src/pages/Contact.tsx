@@ -16,8 +16,31 @@ type ModalState = null | 'success' | 'error';
 
 const EMPTY_FORM = { name: '', email: '', phone: '', service: '', message: '' };
 
+type FieldErrors = Partial<Record<'name' | 'email' | 'message', string>>;
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function validate(form: typeof EMPTY_FORM): FieldErrors {
+  const errors: FieldErrors = {};
+  if (!form.name.trim()) {
+    errors.name = 'Please enter your name.';
+  }
+  if (!form.email.trim()) {
+    errors.email = 'Please enter your email address.';
+  } else if (!EMAIL_RE.test(form.email.trim())) {
+    errors.email = 'Please enter a valid email address.';
+  }
+  if (!form.message.trim()) {
+    errors.message = 'Please tell us how we can help.';
+  } else if (form.message.trim().length < 10) {
+    errors.message = 'Please add a little more detail (at least 10 characters).';
+  }
+  return errors;
+}
+
 export default function Contact() {
   const [form, setForm] = useState(EMPTY_FORM);
+  const [errors, setErrors] = useState<FieldErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [modal, setModal] = useState<ModalState>(null);
 
@@ -25,13 +48,20 @@ export default function Contact() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+
+    const validationErrors = validate(form);
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
+      return;
+    }
+
     setIsSubmitting(true);
     const { error } = await supabase.from('contact_submissions').insert({
-      name: form.name,
-      email: form.email,
-      phone: form.phone || null,
+      name: form.name.trim(),
+      email: form.email.trim(),
+      phone: form.phone.trim() || null,
       service: form.service || null,
-      message: form.message,
+      message: form.message.trim(),
     });
     setIsSubmitting(false);
     setModal(error ? 'error' : 'success');
@@ -39,13 +69,24 @@ export default function Contact() {
 
   const closeModal = (reset: boolean) => {
     setModal(null);
-    if (reset) setForm(EMPTY_FORM);
+    if (reset) {
+      setForm(EMPTY_FORM);
+      setErrors({});
+    }
   };
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => {
-    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+    // Clear a field's error as soon as the user edits it.
+    setErrors((prev) => {
+      if (!(name in prev)) return prev;
+      const next = { ...prev };
+      delete next[name as keyof FieldErrors];
+      return next;
+    });
   };
 
   return (
@@ -109,7 +150,12 @@ export default function Contact() {
                     value={form.name}
                     onChange={handleChange}
                     autoComplete="name"
+                    aria-invalid={!!errors.name}
+                    aria-describedby={errors.name ? 'name-error' : undefined}
                   />
+                  {errors.name && (
+                    <p className="field-error" id="name-error">{errors.name}</p>
+                  )}
                 </div>
                 <div className="form-group">
                   <label htmlFor="phone">Phone</label>
@@ -136,7 +182,12 @@ export default function Contact() {
                   value={form.email}
                   onChange={handleChange}
                   autoComplete="email"
+                  aria-invalid={!!errors.email}
+                  aria-describedby={errors.email ? 'email-error' : undefined}
                 />
+                {errors.email && (
+                  <p className="field-error" id="email-error">{errors.email}</p>
+                )}
               </div>
 
               <div className="form-group">
@@ -164,7 +215,12 @@ export default function Contact() {
                   placeholder="Tell us about your vehicle and what you need..."
                   value={form.message}
                   onChange={handleChange}
+                  aria-invalid={!!errors.message}
+                  aria-describedby={errors.message ? 'message-error' : undefined}
                 />
+                {errors.message && (
+                  <p className="field-error" id="message-error">{errors.message}</p>
+                )}
               </div>
 
               <button

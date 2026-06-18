@@ -144,6 +144,23 @@
   box-shadow: 0 0 0 3px var(--accent-glow);
 }
 
+.form-group input[aria-invalid='true'],
+.form-group textarea[aria-invalid='true'] {
+  border-color: #e0564f;
+}
+
+.form-group input[aria-invalid='true']:focus,
+.form-group textarea[aria-invalid='true']:focus {
+  box-shadow: 0 0 0 3px rgba(224, 86, 79, 0.18);
+}
+
+.field-error {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  color: #e0564f;
+}
+
 .form-group input::placeholder,
 .form-group textarea::placeholder {
   color: rgba(138,148,168,0.5);
